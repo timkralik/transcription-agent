@@ -20,17 +20,18 @@ A CLI tool for transcribing audio and video files using OpenAI Whisper. Optimize
 git clone https://github.com/yourusername/transcription-agent.git
 cd transcription-agent
 
-# Create virtual environment
-python -m venv venv
+# Quick setup (creates venv and installs deps)
+./setup.sh
+
+# Or manual setup:
+python3 -m venv venv
 source venv/bin/activate  # Linux/Mac
 # or: venv\Scripts\activate  # Windows
-
-# Install dependencies
 pip install -r requirements.txt
 
 # Install ffmpeg (required for audio processing)
 # Ubuntu/Debian:
-sudo apt install ffmpeg
+sudo apt install ffmpeg python3-venv
 # macOS:
 brew install ffmpeg
 # Windows:
