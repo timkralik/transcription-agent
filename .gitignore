@@ -42,10 +42,13 @@ htmlcov/
 
 # Output files
 output/
-*.txt
+# Ignore transcription outputs but not requirements.txt
+*.transcript.txt
+!requirements.txt
 *.srt
 *.vtt
-*.json
+# Ignore JSON outputs but not package.json
+transcripts/*.json
 
 # Whisper models (large files)
 *.pt

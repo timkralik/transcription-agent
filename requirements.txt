@@ -1,0 +1,22 @@
+# Transcription Agent Dependencies
+
+# Core transcription engine
+openai-whisper>=20231117
+
+# Audio processing
+ffmpeg-python>=0.2.0
+pydub>=0.25.1
+
+# CLI interface
+click>=8.1.0
+rich>=13.0.0
+
+# Progress tracking
+tqdm>=4.66.0
+
+# Optional: Faster inference (uncomment if using faster-whisper)
+# faster-whisper>=0.10.0
+
+# Development
+pytest>=7.4.0
+black>=23.0.0
