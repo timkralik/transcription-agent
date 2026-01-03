@@ -1,23 +1,56 @@
-# Transcription Agent
+<h1 align="center">
+  🎙️ Transcription Agent
+</h1>
 
-A CLI tool for transcribing audio and video files using OpenAI Whisper. Optimized for Microsoft Teams meetings with support for multiple output formats.
+<p align="center">
+  <strong>Local AI-powered transcription for Teams meetings and audio/video files</strong>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#usage">Usage</a> •
+  <a href="#api">API</a> •
+  <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.9+-blue.svg" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License">
+  <img src="https://img.shields.io/badge/whisper-local-orange.svg" alt="Local Whisper">
+  <img src="https://img.shields.io/badge/Teams-optimized-purple.svg" alt="Teams Optimized">
+</p>
+
+---
+
+A CLI tool for transcribing audio and video files using **OpenAI Whisper** running locally. Optimized for Microsoft Teams meetings with support for multiple output formats. No cloud API needed - your data stays private.
 
 ## Features
 
-- **Local Transcription** - Uses OpenAI Whisper locally, no cloud API needed
-- **Teams Optimized** - Handles Teams meeting recordings and VTT files
-- **Multiple Formats** - Output to TXT, SRT, VTT, or JSON
-- **Batch Processing** - Transcribe entire folders of recordings
-- **Multiple Models** - Choose speed vs accuracy with model selection
-- **Word Timestamps** - Precise timing for every word
+| Feature | Description |
+|---------|-------------|
+| 🔒 **Private & Local** | Whisper runs entirely on your machine - no data sent to cloud |
+| 📹 **Teams Optimized** | Auto-extracts meeting metadata, parses existing VTT transcripts |
+| 📄 **Multi-Format** | Export to TXT, SRT, VTT, or JSON with timestamps |
+| 📁 **Batch Processing** | Transcribe entire folders of recordings in one command |
+| 🎯 **Model Selection** | Choose speed vs accuracy: tiny → base → small → medium → large |
+| ⏱️ **Word Timestamps** | Precise timing for every word (great for subtitles) |
+| 🌍 **Multi-Language** | Auto-detect or specify 99+ languages |
+| 🔄 **Translation** | Translate any language to English |
 
 ## Quick Start
+
+### Prerequisites
+
+- Python 3.9+
+- FFmpeg (for audio extraction)
+- ~1-10GB disk space (depending on model)
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/transcription-agent.git
+git clone https://github.com/timkralik/transcription-agent.git
 cd transcription-agent
 
 # Quick setup (creates venv and installs deps)
@@ -25,94 +58,109 @@ cd transcription-agent
 
 # Or manual setup:
 python3 -m venv venv
-source venv/bin/activate  # Linux/Mac
-# or: venv\Scripts\activate  # Windows
+source venv/bin/activate
 pip install -r requirements.txt
-
-# Install ffmpeg (required for audio processing)
-# Ubuntu/Debian:
-sudo apt install ffmpeg python3-venv
-# macOS:
-brew install ffmpeg
-# Windows:
-# Download from https://ffmpeg.org/download.html
 ```
 
-### Basic Usage
+<details>
+<summary>📦 System Dependencies</summary>
 
 ```bash
-# Transcribe a single file
+# Ubuntu/Debian
+sudo apt install ffmpeg python3-venv
+
+# macOS
+brew install ffmpeg
+
+# Windows
+# Download FFmpeg from https://ffmpeg.org/download.html
+# Add to PATH
+```
+
+</details>
+
+### First Transcription
+
+```bash
+# Activate environment
+source venv/bin/activate
+
+# Transcribe a file
 python transcribe.py file meeting.mp4
 
-# Specify output format
-python transcribe.py file meeting.mp4 -f srt
+# Output: meeting.txt with full transcript
+```
 
-# Multiple formats
+## Usage
+
+### Single File
+
+```bash
+# Basic transcription (outputs .txt)
+python transcribe.py file meeting.mp4
+
+# Multiple output formats
 python transcribe.py file meeting.mp4 -f txt -f srt -f vtt
 
 # All formats at once
 python transcribe.py file meeting.mp4 -f all
 
-# Use a larger model for better accuracy
+# Higher accuracy (slower)
 python transcribe.py file meeting.mp4 -m medium
 
-# Batch transcribe a folder
+# Translate to English
+python transcribe.py file german-meeting.mp4 --translate
+
+# Custom output location
+python transcribe.py file meeting.mp4 -o ./transcripts/
+```
+
+### Batch Processing
+
+```bash
+# Transcribe all files in a folder
 python transcribe.py batch ./meetings/
 
-# Translate to English
-python transcribe.py file meeting.mp4 --translate
+# Recursive with all formats
+python transcribe.py batch ./meetings/ --recursive -f all
+
+# High quality batch
+python transcribe.py batch ./meetings/ -m medium -f txt -f vtt
 ```
 
-## Commands
+### Commands Reference
 
-### `transcribe file`
+| Command | Description |
+|---------|-------------|
+| `transcribe file <path>` | Transcribe single audio/video file |
+| `transcribe batch <dir>` | Batch transcribe directory |
+| `transcribe models` | List available Whisper models |
+| `transcribe formats` | List output formats |
 
-Transcribe a single audio or video file.
+### Options
 
-```bash
-python transcribe.py file <input_file> [options]
-```
+| Option | Short | Description |
+|--------|-------|-------------|
+| `--output` | `-o` | Output file or directory |
+| `--format` | `-f` | Output format: txt, srt, vtt, json, all |
+| `--model` | `-m` | Whisper model size |
+| `--language` | `-l` | Language code (e.g., 'en', 'de', 'ja') |
+| `--translate` | | Translate to English |
+| `--timestamps` | | Include timestamps in text output |
+| `--recursive` | | Process subdirectories (batch mode) |
+| `--verbose` | `-v` | Show detailed progress |
 
-| Option | Description |
-|--------|-------------|
-| `-o, --output` | Output file or directory |
-| `-f, --format` | Output format: txt, srt, vtt, json, all |
-| `-m, --model` | Whisper model: tiny, base, small, medium, large |
-| `-l, --language` | Language code (e.g., 'en') |
-| `--translate` | Translate to English |
-| `--timestamps` | Include timestamps in text output |
-| `-v, --verbose` | Show detailed progress |
+## Models
 
-### `transcribe batch`
+| Model | Parameters | VRAM | Speed | Accuracy | Best For |
+|-------|------------|------|-------|----------|----------|
+| `tiny` | 39M | ~1GB | ⚡⚡⚡⚡ | ★☆☆☆ | Quick drafts, testing |
+| `base` | 74M | ~1GB | ⚡⚡⚡ | ★★☆☆ | Daily use, clear audio |
+| `small` | 244M | ~2GB | ⚡⚡ | ★★★☆ | Good balance |
+| `medium` | 769M | ~5GB | ⚡ | ★★★★ | Important meetings |
+| `large` | 1.5B | ~10GB | 🐢 | ★★★★★ | Maximum accuracy |
 
-Transcribe all files in a directory.
-
-```bash
-python transcribe.py batch <input_dir> [options]
-```
-
-| Option | Description |
-|--------|-------------|
-| `-o, --output` | Output directory |
-| `-f, --format` | Output format(s) |
-| `-m, --model` | Whisper model |
-| `--recursive` | Process subdirectories |
-
-### `transcribe models`
-
-List available Whisper models.
-
-```bash
-python transcribe.py models
-```
-
-### `transcribe formats`
-
-List available output formats.
-
-```bash
-python transcribe.py formats
-```
+**Recommendation**: Start with `base`. Use `medium` for important content.
 
 ## Supported Formats
 
@@ -120,46 +168,38 @@ python transcribe.py formats
 
 | Type | Extensions |
 |------|------------|
-| Audio | `.mp3`, `.wav`, `.flac`, `.m4a`, `.ogg`, `.wma`, `.aac` |
-| Video | `.mp4`, `.mkv`, `.webm`, `.avi`, `.mov`, `.wmv` |
+| 🎵 Audio | `.mp3` `.wav` `.flac` `.m4a` `.ogg` `.wma` `.aac` |
+| 🎬 Video | `.mp4` `.mkv` `.webm` `.avi` `.mov` `.wmv` |
 
 ### Output
 
-| Format | Extension | Description |
-|--------|-----------|-------------|
-| Text | `.txt` | Plain text transcript |
-| SRT | `.srt` | SubRip subtitles (most video players) |
-| VTT | `.vtt` | WebVTT subtitles (web, Teams) |
-| JSON | `.json` | Structured data with timestamps |
-
-## Whisper Models
-
-| Model | Size | Speed | Accuracy | VRAM |
-|-------|------|-------|----------|------|
-| tiny | 39M | Fastest | Low | ~1GB |
-| base | 74M | Fast | Good | ~1GB |
-| small | 244M | Medium | Better | ~2GB |
-| medium | 769M | Slow | High | ~5GB |
-| large | 1.5B | Slowest | Highest | ~10GB |
-
-**Recommendation**: Start with `base` for quick transcriptions, use `medium` or `large` for important meetings.
+| Format | Extension | Use Case |
+|--------|-----------|----------|
+| **Text** | `.txt` | Reading, searching, documentation |
+| **SRT** | `.srt` | Video subtitles (VLC, most players) |
+| **VTT** | `.vtt` | Web video, Teams, HTML5 |
+| **JSON** | `.json` | Processing, analysis, integrations |
 
 ## Teams Integration
 
-The tool recognizes Teams meeting recordings and extracts metadata:
+### Automatic Metadata Extraction
+
+The tool recognizes Teams recording filenames:
 
 ```bash
-# Standard Teams recording
 python transcribe.py file "Weekly Sync-20240115_120000-Meeting Recording.mp4"
-
-# Output includes meeting metadata
-# Title: Weekly Sync
-# Date: 2024-01-15 12:00:00
 ```
 
-### Using Existing Teams Transcripts
+Output includes:
+```
+Title: Weekly Sync
+Date: 2024-01-15 12:00:00
+Duration: 45m 30s
+```
 
-If you have a Teams VTT transcript with speaker names, merge it with Whisper's transcription:
+### Merge with Teams Transcript
+
+Combine Whisper accuracy with Teams speaker identification:
 
 ```python
 from src.teams import TeamsHandler
@@ -169,122 +209,140 @@ from src.transcriber import Transcriber
 transcriber = Transcriber(model_name="medium")
 result = transcriber.transcribe("meeting.mp4")
 
-# Merge with Teams VTT for speaker identification
+# Merge with Teams VTT for speaker names
 result = TeamsHandler.merge_with_teams_transcript(result, "meeting.vtt")
 
-# Format as meeting transcript
-transcript = TeamsHandler.format_meeting_transcript(result)
-print(transcript)
-```
-
-## Examples
-
-### Transcribe a Teams Meeting
-
-```bash
-# Basic transcription
-python transcribe.py file "Project Review-20240115_140000-Meeting Recording.mp4"
-
-# High-quality with all formats
-python transcribe.py file "meeting.mp4" -m medium -f all -o ./transcripts/
-
-# With timestamps in text
-python transcribe.py file "meeting.mp4" -f txt --timestamps
-```
-
-### Batch Process Weekly Meetings
-
-```bash
-# Transcribe all recordings in a folder
-python transcribe.py batch ./weekly-meetings/ -f txt -f vtt -m base
-
-# Recursive with medium quality
-python transcribe.py batch ./meetings/ --recursive -m medium -f all
-```
-
-### Generate Subtitles for Video
-
-```bash
-# SRT for most video players
-python transcribe.py file video.mp4 -f srt
-
-# VTT for web/Teams
-python transcribe.py file video.mp4 -f vtt
-
-# Both formats
-python transcribe.py file video.mp4 -f srt -f vtt
+# Format as professional transcript
+print(TeamsHandler.format_meeting_transcript(result))
 ```
 
 ## Python API
 
-Use the transcriber programmatically:
-
 ```python
 from src.transcriber import Transcriber
-from src.formatters import SRTFormatter, JSONFormatter
+from src.formatters import SRTFormatter, JSONFormatter, VTTFormatter
 
-# Initialize transcriber
+# Initialize
 transcriber = Transcriber(
-    model_name="base",
-    language="en",  # Optional: auto-detect if not specified
+    model_name="base",    # Model size
+    language="en",        # Optional: auto-detect if None
 )
 
 # Transcribe
 result = transcriber.transcribe("meeting.mp4")
 
 # Access results
-print(f"Duration: {result.duration} seconds")
+print(f"Duration: {result.duration:.1f}s")
 print(f"Words: {result.word_count}")
-print(f"Full text: {result.text}")
+print(f"Language: {result.language}")
+print(f"Text: {result.text[:200]}...")
 
-# Iterate segments
-for segment in result.segments:
-    print(f"[{segment.start:.2f}s] {segment.text}")
+# Iterate segments with timestamps
+for seg in result.segments:
+    print(f"[{seg.start:6.2f}s - {seg.end:6.2f}s] {seg.text}")
 
-# Save to different formats
-srt = SRTFormatter()
-srt.save(result, "meeting.srt")
+# Export to any format
+SRTFormatter().save(result, "output.srt")
+VTTFormatter().save(result, "output.vtt")
+JSONFormatter().save(result, "output.json")
+```
 
-json_fmt = JSONFormatter()
-json_fmt.save(result, "meeting.json")
+## Architecture
+
+```
+transcription-agent/
+├── transcribe.py          # CLI entry point
+├── setup.sh               # Environment setup
+├── requirements.txt       # Dependencies
+├── src/
+│   ├── cli.py             # Click-based CLI
+│   ├── transcriber.py     # Whisper engine wrapper
+│   ├── formatters.py      # Output formatters (TXT, SRT, VTT, JSON)
+│   └── teams.py           # Teams-specific handling
+└── tests/
+    └── test_formatters.py # Unit tests
 ```
 
 ## Performance Tips
 
-1. **Use GPU**: Whisper is much faster on GPU. Install CUDA-enabled PyTorch.
-2. **Choose Right Model**: Start with `base`, upgrade if quality is insufficient.
-3. **Batch Process**: Use `batch` command to load model once for multiple files.
-4. **Pre-convert Audio**: Convert to WAV if having format issues.
+### Use GPU Acceleration
+
+Whisper is **10-20x faster** on GPU:
+
+```bash
+# Install CUDA-enabled PyTorch
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+```
+
+### Optimize for Your Hardware
+
+| Hardware | Recommended Model |
+|----------|-------------------|
+| CPU only | `tiny` or `base` |
+| GPU 4GB | `small` |
+| GPU 8GB+ | `medium` or `large` |
+
+### Batch for Efficiency
+
+Model loading is slow. Use batch mode to load once:
+
+```bash
+# Slow: loads model 10 times
+for f in *.mp4; do python transcribe.py file "$f"; done
+
+# Fast: loads model once
+python transcribe.py batch ./ -f all
+```
 
 ## Troubleshooting
 
-### FFmpeg Not Found
+<details>
+<summary>❌ FFmpeg not found</summary>
 
 ```bash
-# Install ffmpeg
 # Ubuntu/Debian
 sudo apt install ffmpeg
 
 # macOS
 brew install ffmpeg
 
-# Windows - download from ffmpeg.org and add to PATH
+# Verify
+ffmpeg -version
 ```
 
-### CUDA Out of Memory
+</details>
 
-Use a smaller model or add `--device cpu`:
+<details>
+<summary>❌ CUDA out of memory</summary>
+
+Use a smaller model:
 
 ```bash
-# Force CPU
-python transcribe.py file meeting.mp4 --device cpu
+python transcribe.py file meeting.mp4 -m base  # Instead of medium/large
 ```
 
-### Slow Transcription
+</details>
 
-1. Use a smaller model (`tiny` or `base`)
-2. Enable GPU acceleration
-3. Consider `faster-whisper` for 4x speedup
+<details>
+<summary>❌ Slow transcription</summary>
+
+1. Use GPU if available
+2. Use smaller model (`tiny` or `base`)
+3. Consider `faster-whisper` (4x speedup):
+   ```bash
+   pip install faster-whisper
+   ```
+
+</details>
+
+<details>
+<summary>❌ Poor accuracy</summary>
+
+1. Use larger model (`medium` or `large`)
+2. Specify language: `-l en`
+3. Ensure clear audio quality
+
+</details>
 
 ## Development
 
@@ -297,8 +355,27 @@ pytest
 
 # Format code
 black src/
+
+# Type checking
+mypy src/
 ```
+
+## Contributing
+
+Contributions are welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request
 
 ## License
 
-MIT License - See LICENSE file for details.
+MIT License - see [LICENSE](LICENSE) file for details.
+
+---
+
+<p align="center">
+  Made with ❤️ for better meeting documentation
+</p>
